@@ -13,3 +13,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Prompt de trabajo (no se entrega)
+PROMPT-2doParcialRC.md
+# Kotlin / KSP
+.kotlin/
+# Mermaid CLI / Node
+node_modules/

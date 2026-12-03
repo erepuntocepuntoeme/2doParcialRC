@@ -2,7 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Necesario para llamar a las 3 APIs (DummyJSON, Frankfurter y JSONPlaceholder) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
+        android:name=".MercadoApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
