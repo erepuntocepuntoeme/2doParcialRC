@@ -1,0 +1,47 @@
+%% Diseño de la base de datos Room "mercado.db" (version 2)
+erDiagram
+    productos_cache {
+        INTEGER id PK "id de DummyJSON"
+        TEXT titulo
+        TEXT descripcion
+        TEXT categoria
+        TEXT marca "nullable"
+        REAL precioUsd "API 1 (DummyJSON)"
+        REAL precioBob "precioUsd x tasa BOB (API 2)"
+        REAL precioEur "precioUsd x tasa EUR (API 2)"
+        REAL descuento
+        REAL rating
+        INTEGER stock
+        TEXT miniaturaUrl
+        TEXT imagenes "URLs separadas por |"
+        TEXT fechaTasa "fecha de la tasa usada"
+    }
+    tasas_cambio {
+        TEXT moneda PK "BOB o EUR"
+        TEXT base "USD"
+        REAL tasa
+        TEXT fecha
+    }
+    publicaciones_cache {
+        INTEGER id PK "id del post"
+        INTEGER usuarioId
+        TEXT titulo
+        TEXT contenido
+        INTEGER productoId "regla: = post.id"
+        TEXT productoTitulo
+        TEXT productoMiniaturaUrl
+        REAL productoPrecioUsd
+    }
+    favoritos {
+        INTEGER productoId PK
+        TEXT titulo
+        TEXT categoria
+        TEXT miniaturaUrl
+        REAL precioUsd
+        TEXT nota "editable (v2, migracion 1 a 2)"
+        INTEGER agregadoEn "timestamp"
+    }
+
+    tasas_cambio ||--o{ productos_cache : "convierte precios de"
+    productos_cache ||--o{ publicaciones_cache : "ligado por productoId"
+    productos_cache ||--o| favoritos : "marcado como"

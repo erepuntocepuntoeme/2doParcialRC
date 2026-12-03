@@ -1,0 +1,48 @@
+%% Arquitectura estilo "imagen de referencia" del docente:
+%% DataSource (API 1, API 2) -> mapper -> Repository (Modelo) | MVVM
+flowchart LR
+    subgraph R1["Repositorio 1 · ProductoRepository"]
+        direction LR
+        subgraph DS1["DataSource"]
+            direction TB
+            A1["API 1<br/>DummyJSON<br/>/products?limit=0"]
+            A2["API 2<br/>Frankfurter<br/>/v2/rates?base=USD#38;quotes=EUR,BOB"]
+        end
+        M1{{"-mapper-<br/>unirProductosConTasas()"}}
+        subgraph REP1["Repository"]
+            MOD1["Modelo 1<br/>Producto<br/>(precio USD · BOB · EUR)"]
+        end
+        A1 -- "List&lt;ProductoDto&gt;" --> M1
+        A2 -- "List&lt;TasaCambioDto&gt;" --> M1
+        M1 -- "(Model)" --> MOD1
+    end
+
+    subgraph R2["Repositorio 2 · PublicacionRepository"]
+        direction LR
+        subgraph DS2["DataSource"]
+            direction TB
+            B1["API 1<br/>JSONPlaceholder<br/>/posts"]
+            B2["API 2<br/>DummyJSON<br/>/products?limit=100#38;select=..."]
+        end
+        M2{{"-mapper-<br/>unirPublicacionesConProductos()<br/>regla: productoId = post.id"}}
+        subgraph REP2["Repository"]
+            MOD2["Modelo 2<br/>Publicacion<br/>(post + producto ligado)"]
+        end
+        B1 -- "List&lt;PublicacionDto&gt;" --> M2
+        B2 -- "List&lt;ProductoDto&gt;" --> M2
+        M2 -- "(Model)" --> MOD2
+    end
+
+    DB[("Room<br/>fuente única de verdad<br/>productos_cache · tasas_cambio<br/>publicaciones_cache · favoritos")]
+    MOD1 -- "guarda / Flow" --> DB
+    MOD2 -- "guarda / Flow" --> DB
+
+    subgraph MVVM["MVVM"]
+        direction LR
+        VM["ViewModels<br/>StateFlow&lt;UiState&gt;<br/>combine(...)"]
+        V["Vistas Compose<br/>Productos · Detalle<br/>Publicaciones · Favoritos"]
+        VM -- "uiState" --> V
+        V -- "eventos" --> VM
+    end
+
+    DB -- "Flow&lt;List&lt;Modelo&gt;&gt;" --> VM
